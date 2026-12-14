@@ -1,9 +1,8 @@
-import Header from './header';
 
 export default function Login(){
     return(
         <div className='login-page-container'>
-            <Header></Header>
+
             <div className="login-container">
                 <form className="login-content" action="">
                     <legend>Sign in</legend>
@@ -12,7 +11,7 @@ export default function Login(){
                     <label name='password'>Password:</label>
                     <input type="password" id='password' required/>
                     <button>Login</button>
-                    <p>Don't have an account? <span>Register here</span></p>
+                    <p>Don&apos;t have an account? <span>Register here</span></p>
                 </form>
             </div>
         </div>

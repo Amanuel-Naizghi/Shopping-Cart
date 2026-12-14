@@ -1,0 +1,96 @@
+.site-footer {
+    background: #fff;
+    color: #526058;
+    padding: 2.5rem clamp(1rem, 5vw, 4rem) 1rem;
+    text-align: left;
+}
+
+.footer-content {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+}
+
+.site-footer h2, .site-footer h3 {
+    color: #26332e;
+    margin: 0 0 1rem;
+}
+
+.site-footer h2 {
+    color: #626f47;
+}
+
+.site-footer p {
+    margin: .5rem 0;
+}
+
+.site-footer a {
+    display: block;
+    margin: .5rem 0;
+}
+
+.footer-bottom {
+    border-top: 1px solid #dce3dc;
+    padding-top: 1rem;
+    margin-top: 2rem !important;
+    text-align: center;
+    font-size: .85rem;
+}
+
+@media (max-width: 600px) {
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+    }
+    .footer-content > :first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+.detail-container {
+    height: auto;
+}
+
+.detail-content-container {
+    min-height: 55vh;
+    height: auto;
+}
+
+.login-page-container > .login-container {
+    min-height: 55vh;
+    height: auto;
+    padding-bottom: 3rem;
+}
+
+.cart-page button:not(.remove-item), .login-content button {
+    background: #355442;
+    color: white;
+    border-radius: 4px;
+}
+
+.cart-page button:not(.remove-item):hover, .login-content button:hover {
+    background: #263f30;
+}
+
+@media (max-width: 800px) {
+    .detail-content-container {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+    .detail-content-container > .detail-image-container, .detail-content-container > .detail-info-container {
+        width: 100%;
+        height: auto;
+    }
+    .detail-content-container > .detail-image-container img {
+        max-width: 100%;
+        object-fit: contain;
+    }
+}
+
+.add-to-cart.is-added,
+.detail-content-container > .detail-info-container > .info-container > .add-to-cart.is-added {
+    background: #355442;
+    color: #fff;
+}

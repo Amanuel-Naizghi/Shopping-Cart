@@ -1,67 +1,31 @@
-import {useState} from 'react';
-import FetchData from './fetchData';
-import Header from './header';
-import {Link} from 'react-router-dom';
-import { cartData } from '../main';
-import {filterData} from './filterCartData';
-import { useLocation } from "react-router-dom";
+﻿import FetchData from './fetchData';
+import { Link, useLocation } from 'react-router-dom';
+import AddToCartButton from './AddToCartButton';
+import { formatPrice, priceInCents } from './cartUtils';
+import { filterProducts } from './search';
 
-export default function Products({title='All Products'}){
-    const [itemsCount,setItemsCount]=useState(filterData().length);//Used for setting the number of item selected on the cart
-
-    const location= useLocation();
-    const name=location.state;//For receiving the category type selected by the user so that it would display it at the top
-
-    const productsData=FetchData(name);//Fetching the data from the fakestore api based on the category
-    console.log(productsData.products);//Just for displaying the data for testing
-    //Adding items to the selected cart data array
-    const addItem=(e)=>{
-        e.target.className='item-added';
-        e.target.textContent='✓ Item Added To Cart!';//Is displayed after user selects on of the items
-        const itemId=e.target.getAttribute('data-key');
-        const itemToAdd=productsData.products.filter((product)=>product.id==itemId);//getting the item to be added to the cart data by its id from the fetched data
-        cartData.push(itemToAdd[0]);
-        console.log(cartData);
-        setItemsCount(filterData().length);
-
-        setTimeout(()=>{//Temporary display after user select on of the items in the list
-            e.target.className='add-to-cart';
-            e.target.textContent='Add To Cart';
-        },2000);
-    }
-    
-
-    return(
-        <div className="products-container">
-            <Header itemsCount={itemsCount}></Header>
-            <div className='all-products'>
-                <h1 className="products-header">{(name===null)?title:name}</h1>
-                {(productsData.products)?
-                <div className='products-list-container'>
-                    {
-                        productsData.products.map(product=>(                            
-                            <div className='products-list' key={product.id}>
-                                <Link to='/details' state={product.id}>
-                                    <div className="item-container" key={product.id}>
-                                        <img src={product.image} alt={product.name} />
-                                        <div className="product-details">
-                                            <h2 className="item-name">{product.name}</h2>
-                                            <p className="item-price">${product.price}</p>
-                                            <p className="rating" key={product.id}>⭐ {product.rating.rate} ({product.rating.count} reviews)</p>
-                                        </div> 
-                                    </div>
-                                </Link>
-                                <button data-key={product.id} className="add-to-cart" onClick={addItem}>
-                                    Add To Cart
-                                </button>
-                            </div>
-                        ))
-                    }
-                </div>
-                :(<div>Loading products, just a moment!</div>)
-                }       
+export default function Products() {
+    const location = useLocation();
+    const query = new URLSearchParams(location.search).get('q')?.trim() || '';
+    // Search covers the complete catalogue, even when started from a category.
+    const category = query ? null : location.state;
+    const { products, error } = FetchData(category);
+    const results = products ? filterProducts(products, query) : [];
+    return (
+        <main className="products-container"><div className="all-products">
+            <div className="catalog-heading"><div><p className="eyebrow">THE AMANSHOP EDIT</p><h1>{query ? `Results for “${query}”` : category || 'All products'}</h1><p>{query ? 'Explore matches from across the store.' : 'Thoughtful finds for every day.'}</p></div>
+                {products && <span className="result-count">{results.length} {results.length === 1 ? 'product' : 'products'}</span>}
             </div>
-        </div>
-        
+            {error ? <div className="catalog-message" role="alert"><h2>We couldn’t load products.</h2><p>Please check your connection and try again.</p><button onClick={() => window.location.reload()}>Try again</button></div>
+                : !products ? <p className="catalog-message" role="status">Loading products…</p>
+                : results.length === 0 ? <div className="catalog-message"><h2>No products found</h2><p>Try a different search term or browse the full collection.</p><Link to="/products">Browse all products</Link></div>
+                : <div className="products-list-container">{results.map(product => (
+                    <article className="products-list" key={product.id}>
+                        <Link to="/details" state={product.id} className="product-link"><div className="product-image"><img src={product.image} alt={product.name} /></div>
+                            <div className="product-details"><p className="rating">★ {product.rating?.rate} <span>({product.rating?.count} reviews)</span></p><h2>{product.name}</h2><p className="item-price">{formatPrice(priceInCents(product.price))}</p></div></Link>
+                        <AddToCartButton product={product} />
+                    </article>
+                ))}</div>}
+        </div></main>
     );
 }
